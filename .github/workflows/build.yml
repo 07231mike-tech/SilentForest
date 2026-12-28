@@ -1,9 +1,12 @@
-name: Build Paper 26.3 Plugin
+name: Build Plugin & ResourcePack
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,11 +25,27 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build with Gradle
+      - name: Build Plugin JAR
         run: gradle build
 
-      - name: Upload Plugin JAR
+      - name: Package Resource Pack
+        run: |
+          cd resourcepack
+          zip -r ../pack.zip ./*
+
+      - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: SilentForestStaff-26.3
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            pack.zip
+
+      - name: Publish Release with ResourcePack
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build & ResourcePack
+          files: |
+            build/libs/*.jar
+            pack.zip
