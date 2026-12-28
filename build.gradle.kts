@@ -7,11 +7,11 @@ version = "1.0.0"
 
 repositories {
     mavenCentral()
-    maven("https://papermc.io")
+    maven("https://repo.papermc.io/repository/maven-public/")
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.175-stable")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 }
 
 java {
