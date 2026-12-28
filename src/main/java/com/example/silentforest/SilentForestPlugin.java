@@ -65,7 +65,7 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
     // 已自動填入你的 GitHub 帳號與倉庫名稱
     private static final String GITHUB_USER = "07231mike-tech";
     private static final String GITHUB_REPO = "SilentForest";
-    private static final String PACK_URL = "https://github.com" + GITHUB_USER + "/" + GITHUB_REPO + "/releases/download/latest/pack.zip";
+    private static final String PACK_URL = "private static final String PACK_URL = "https://github.com" + GITHUB_USER + "/" + GITHUB_REPO + "/releases/download/latest/pack.zip";";
 
     private byte[] packSha1 = null;
     private final Map<UUID, Long> draggedTargets = new HashMap<>();
