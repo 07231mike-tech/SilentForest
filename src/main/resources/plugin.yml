@@ -1,0 +1,8 @@
+name: SilentForestStaff
+version: 1.0.0
+main: com.example.silentforest.SilentForestPlugin
+api-version: '26.3'
+commands:
+  givestaff:
+    description: 取得寂滅之森法杖
+    permission: silentforest.admin
