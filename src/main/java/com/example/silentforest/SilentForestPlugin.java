@@ -33,6 +33,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -43,6 +44,10 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URL;
+import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +62,12 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
     private static final double RANGE = 50.0;
     private static final double TRUE_DAMAGE = 16.0;
 
+    // 已自動填入你的 GitHub 帳號與倉庫名稱
+    private static final String GITHUB_USER = "07231mike-tech";
+    private static final String GITHUB_REPO = "SilentForest";
+    private static final String PACK_URL = "https://github.com" + GITHUB_USER + "/" + GITHUB_REPO + "/releases/download/latest/pack.zip";
+
+    private byte[] packSha1 = null;
     private final Map<UUID, Long> draggedTargets = new HashMap<>();
     private final Map<UUID, Long> rootedTargets = new HashMap<>();
 
@@ -66,6 +77,35 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
         getServer().getPluginManager().registerEvents(this, this);
         if (getCommand("givestaff") != null) {
             getCommand("givestaff").setExecutor(this);
+        }
+        fetchResourcePackHash();
+    }
+
+    private void fetchResourcePackHash() {
+        getServer().getScheduler().runTaskAsynchronously(this, () -> {
+            try {
+                URL url = URI.create(PACK_URL).toURL();
+                try (InputStream is = url.openStream()) {
+                    byte[] data = is.readAllBytes();
+                    MessageDigest digest = MessageDigest.getInstance("SHA-1");
+                    this.packSha1 = digest.digest(data);
+                    getLogger().info("成功載入 GitHub 材質包校驗碼 (SHA-1)！");
+                }
+            } catch (Exception e) {
+                getLogger().warning("無法取得 GitHub 材質包，請確認倉庫為 Public 且已完成首次 Release 建置: " + e.getMessage());
+            }
+        });
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        if (this.packSha1 != null) {
+            event.getPlayer().setResourcePack(
+                    PACK_URL,
+                    this.packSha1,
+                    Component.text("本伺服器使用專屬「寂滅之森」材質包，請接受以顯示法杖外觀。", NamedTextColor.GREEN),
+                    true
+            );
         }
     }
 
@@ -104,6 +144,8 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
                 .consumeSeconds(0.5f)
                 .hasConsumeParticles(false)
                 .build());
+
+        item.setData(DataComponentTypes.ITEM_MODEL, new NamespacedKey("silentforest", "silent_forest_staff"));
 
         return item;
     }
@@ -151,7 +193,6 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
             event.setCancelled(true);
         }
     }
-
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onStaffChargeComplete(PlayerItemConsumeEvent event) {
         ItemStack item = event.getItem();
@@ -173,6 +214,7 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
                 0.7,
                 entity -> entity instanceof LivingEntity && !entity.equals(player)
         );
+
         if (result == null || !(result.getHitEntity() instanceof LivingEntity target)) {
             player.sendActionBar(Component.text("視線範圍內沒有可鎖定的目標", NamedTextColor.GRAY));
             return;
