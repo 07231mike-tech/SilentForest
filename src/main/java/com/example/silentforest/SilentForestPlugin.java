@@ -99,17 +99,26 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
         });
     }
 
-    @EventHandler
+       @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         if (this.packSha1 != null) {
-            event.getPlayer().setResourcePack(
-                    PACK_URL,
-                    this.packSha1,
-                    Component.text("本伺服器使用專屬「寂滅之森」材質包，請接受以顯示法杖外觀。", NamedTextColor.GREEN),
-                    true
-            );
+            net.kyori.adventure.resource.ResourcePackInfo packInfo = net.kyori.adventure.resource.ResourcePackInfo.resourcePackInfo()
+                    .id(java.util.UUID.nameUUIDFromBytes("SilentForestStaffPack".getBytes()))
+                    .uri(URI.create(PACK_URL))
+                    .hash(java.util.HexFormat.of().formatHex(this.packSha1))
+                    .build();
+
+            net.kyori.adventure.resource.ResourcePackRequest request = net.kyori.adventure.resource.ResourcePackRequest.resourcePackRequest()
+                    .packs(packInfo)
+                    .prompt(Component.text("本伺服器使用專屬「寂滅之森」材質包，請接受以顯示法杖外觀。", NamedTextColor.GREEN))
+                    .required(true)
+                    .replace(false)
+                    .build();
+
+            event.getPlayer().sendResourcePacks(request);
         }
     }
+
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
