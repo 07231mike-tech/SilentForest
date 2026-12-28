@@ -100,23 +100,28 @@ public class SilentForestPlugin extends JavaPlugin implements Listener, CommandE
         });
     }
 
-       @EventHandler
+         @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         if (this.packSha1 != null) {
-            net.kyori.adventure.resource.ResourcePackInfo packInfo = net.kyori.adventure.resource.ResourcePackInfo.resourcePackInfo()
-                    .id(java.util.UUID.nameUUIDFromBytes("SilentForestStaffPack".getBytes()))
-                    .uri(URI.create(PACK_URL))
-                    .hash(java.util.HexFormat.of().formatHex(this.packSha1))
-                    .build();
+            Player player = event.getPlayer();
+            // 延遲 1 秒 (20 ticks) 再疊加推送，避免被其他插件進服時的 setResourcePack 覆蓋掉
+            getServer().getScheduler().runTaskLater(this, () -> {
+                if (!player.isOnline()) return;
+                net.kyori.adventure.resource.ResourcePackInfo packInfo = net.kyori.adventure.resource.ResourcePackInfo.resourcePackInfo()
+                        .id(java.util.UUID.nameUUIDFromBytes("SilentForestStaffPack".getBytes()))
+                        .uri(URI.create(PACK_URL))
+                        .hash(java.util.HexFormat.of().formatHex(this.packSha1))
+                        .build();
 
-            net.kyori.adventure.resource.ResourcePackRequest request = net.kyori.adventure.resource.ResourcePackRequest.resourcePackRequest()
-                    .packs(packInfo)
-                    .prompt(Component.text("本伺服器使用專屬「寂滅之森」材質包，請接受以顯示法杖外觀。", NamedTextColor.GREEN))
-                    .required(true)
-                    .replace(false)
-                    .build();
+                net.kyori.adventure.resource.ResourcePackRequest request = net.kyori.adventure.resource.ResourcePackRequest.resourcePackRequest()
+                        .packs(packInfo)
+                        .prompt(Component.text("本伺服器使用專屬「寂滅之森」材質包，請接受以顯示法杖外觀。", NamedTextColor.GREEN))
+                        .required(true)
+                        .replace(false)
+                        .build();
 
-            event.getPlayer().sendResourcePacks(request);
+                player.sendResourcePacks(request);
+            }, 20L);
         }
     }
 
