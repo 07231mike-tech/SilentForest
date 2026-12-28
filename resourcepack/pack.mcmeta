@@ -1,13 +1,9 @@
 {
   "pack": {
-    "pack_format": 46,
-    "min_format": 46,
-    "max_format": 999,
-    "supported_formats": {
-      "min_inclusive": 46,
-      "max_inclusive": 999
-    },
-    "description": "寂滅之森專屬材質包"
+    "description": "寂滅之森專屬材質包",
+    "pack_format": 75,
+    "min_format":,
+    "max_format": [999, 0]
   }
 }
 
