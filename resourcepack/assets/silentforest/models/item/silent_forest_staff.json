@@ -25,7 +25,6 @@
       "scale": [1.45, 1.45, 0.55]
     },
     "ground": {
-      "rotation":,
       "translation": [0, 3.0, 0],
       "scale": [1.0, 1.0, 0.5]
     }
